@@ -23,6 +23,7 @@ textarea{height:auto;min-height:64px;padding:12px 14px;resize:vertical;font-size
 input.t:focus,textarea:focus{outline:0;border-color:var(--gold)}
 .btn{display:block;width:100%;height:54px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;font-size:17px;margin-top:20px}
 .btn:disabled{opacity:.5}
+section.alert ol{list-style:none;padding:0;margin:18px 0 0;counter-reset:s}section.alert li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 16px 54px;margin-bottom:12px;position:relative}section.alert li::before{content:counter(s);position:absolute;left:16px;top:16px;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}section.alert li>b{display:block;font-size:16px}section.alert li small{display:block;color:var(--dim);font-size:14px;margin-top:10px;line-height:1.55}section.alert .btn{margin-top:10px;text-align:center;line-height:54px;text-decoration:none}.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
 .msg{color:var(--red);font-size:15px;margin-top:12px;min-height:22px}
 
 /* 머리 */
@@ -114,6 +115,7 @@ section .help{font-size:14px;color:var(--dim);margin-bottom:10px}
   <nav class="tabs"><div class="wrap" role="tablist">
     <button role="tab" data-tab="leads" aria-selected="true">접수<b id="newCount" hidden></b></button>
     <button role="tab" data-tab="prices" aria-selected="false">요금·사은품</button>
+    <button role="tab" data-tab="alert" aria-selected="false">알림 앱</button>
   </div></nav>
 
   <div class="wrap" id="tab-leads">
@@ -135,6 +137,20 @@ section .help{font-size:14px;color:var(--dim);margin-bottom:10px}
       <div id="combos"></div>
     </section>
     <div class="save"><div class="wrap"><p id="dirtyInfo">바뀐 내용 없음</p><button id="saveBtn" disabled>저장</button></div></div>
+  </div>
+
+  <div class="wrap" id="tab-alert" hidden>
+    <section class="alert">
+      <h2>PC 접수 알림 앱</h2>
+      <p class="help">윈도우 PC 오른쪽 아래 트레이에 떠 있다가, 새 접수가 들어오면 알림을 띄워요. 알림에는 동과 상품만 나오고, 이름·전화번호는 이 관리 화면에서만 볼 수 있어요.</p>
+      <ol>
+        <li><b>내려받기</b><a class="btn" id="dl" href="lead-alert.exe" download="더샵접수알림.exe">알림 앱 내려받기 (윈도우용)</a>
+          <small>"Windows의 PC 보호" 파란 창이 뜨면 <b>추가 정보 → 실행</b>을 눌러주세요. 인터넷에서 받은 서명 없는 프로그램이라 뜨는 안내예요.</small></li>
+        <li><b>연결 코드 넣기</b><button class="btn ghost" id="pairBtn">연결 코드 복사</button>
+          <small>앱을 처음 켜면 연결 코드를 물어봐요. 여기서 복사해서 붙여넣으면 끝이에요. 코드는 관리자에게만 보여요. 남에게 보내지 마세요.</small></li>
+        <li><b>끝</b><small>앱은 윈도우를 켤 때 자동으로 같이 켜져요. 트레이 아이콘을 오른쪽 클릭하면 "알림 시험해 보기", "끄기" 등이 있어요.</small></li>
+      </ol>
+    </section>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -181,13 +197,28 @@ async function start() {
 
 // ───────── 탭 ─────────
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
-  if (b.dataset.tab === 'leads' && dirty.size && !leaveOk()) return;
+  if (b.dataset.tab !== 'prices' && dirty.size && !leaveOk()) return;
   document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
-  $('#tab-leads').hidden = b.dataset.tab !== 'leads'; $('#tab-prices').hidden = b.dataset.tab !== 'prices';
+  for (const t of ['leads', 'prices', 'alert']) $('#tab-' + t).hidden = b.dataset.tab !== t;
   scrollTo(0, 0);
 });
 let leaveWarned = false;
 const leaveOk = () => { if (leaveWarned) return true; leaveWarned = true; toast('저장하지 않은 요금이 있어요. 한 번 더 누르면 이동해요', true); setTimeout(() => leaveWarned = false, 3000); return false; };
+
+// ───────── 알림 앱 ─────────
+// 연결 코드는 서버가 관리자 로그인을 확인한 뒤에만 준다
+$('#pairBtn').onclick = async () => {
+  const b = $('#pairBtn'); b.disabled = true;
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(API + '/notify?pair=1', { headers: { Authorization: 'Bearer ' + session.access_token } });
+    const j = await r.json();
+    if (!r.ok || !j.code) throw new Error();
+    await navigator.clipboard.writeText(j.code);
+    toast('연결 코드를 복사했어요. 앱 창에 붙여넣으세요');
+  } catch { toast('연결 코드를 못 가져왔어요. 다시 로그인해 보세요', true); }
+  b.disabled = false;
+};
 
 // ───────── 접수 ─────────
 let leads = [], fDong = 'all', fStatus = 'all';
