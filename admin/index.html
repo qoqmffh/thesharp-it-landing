@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>접수 관리 · 1601–1605동</title><meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#1d1b22;--dim:#6b6874;--line:#e2ded5;--navy:#141b38;--gold:#b8873a;--gold-bg:#f6ead3;--red:#b3261e;--ok:#1f7a4d}
+*{box-sizing:border-box;margin:0}
+body{font-family:Pretendard,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.45;word-break:keep-all;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+
+/* 로그인 */
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+#login form{width:100%;max-width:360px}
+#login h1{font-size:24px;font-weight:700;letter-spacing:-.02em;margin-bottom:4px}
+#login p{color:var(--dim);margin-bottom:24px}
+label.f{display:block;font-size:14px;color:var(--dim);margin:14px 0 6px}
+input.t,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 14px;height:52px;font-size:17px}
+textarea{height:auto;min-height:64px;padding:12px 14px;resize:vertical;font-size:16px}
+input.t:focus,textarea:focus{outline:0;border-color:var(--gold)}
+.btn{display:block;width:100%;height:54px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;font-size:17px;margin-top:20px}
+.btn:disabled{opacity:.5}
+.msg{color:var(--red);font-size:15px;margin-top:12px;min-height:22px}
+
+/* 머리 */
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding-top:env(safe-area-inset-top)}
+header .wrap{padding-bottom:0;display:flex;align-items:center;gap:8px;height:56px}
+header h1{font-size:18px;font-weight:700;letter-spacing:-.01em;flex:1}
+header .out{font-size:14px;color:#c9cbe0;padding:10px 4px}
+nav.tabs{display:flex;gap:4px;background:var(--navy)}
+nav.tabs .wrap{flex:1;display:flex;gap:4px;padding-bottom:0}
+nav.tabs button{flex:1;height:48px;color:#c9cbe0;font-weight:600;border-bottom:3px solid transparent}
+nav.tabs button[aria-selected=true]{color:#fff;border-color:var(--gold)}
+nav.tabs b{display:inline-block;min-width:22px;padding:0 6px;margin-left:4px;border-radius:11px;background:var(--gold);color:var(--navy);font-size:13px;line-height:22px}
+
+/* 거르기 */
+.filters{padding:14px 0 6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:38px;padding:0 14px;border-radius:19px;background:#fff;border:1px solid var(--line);font-size:15px;color:var(--dim)}
+.chips button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.chips small{margin-left:4px;opacity:.75}
+.bar{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:14px;padding:4px 0 10px}
+.bar button{color:var(--navy);font-weight:600;padding:8px 0}
+
+/* 접수 카드 */
+.lead{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.lead .top{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim)}
+.lead .dong{font-weight:700;color:var(--ink);font-size:15px}
+.lead .top time{margin-left:auto}
+.st{display:inline-block;padding:2px 9px;border-radius:6px;font-size:13px;font-weight:700}
+.st-신규{background:#fde7e4;color:var(--red)}.st-통화중{background:var(--gold-bg);color:#8a5d14}.st-완료{background:#e0f2e8;color:var(--ok)}.st-부재{background:#ece9f5;color:#4a3f86}.st-취소{background:#eceae6;color:#76736c}
+.who{display:flex;align-items:center;gap:12px;margin:12px 0 4px}
+.who .name{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.who a{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 16px;border-radius:22px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;font-size:16px;white-space:nowrap}
+.prod{font-size:15px}.prod span{color:var(--dim)}
+.status{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:14px 0 10px}
+.status button{height:40px;border-radius:8px;border:1px solid var(--line);font-size:14px;color:var(--dim)}
+.status button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.memo{display:flex;flex-direction:column;gap:4px}
+.memo small{font-size:13px;color:var(--dim);min-height:18px}
+.del{margin-top:8px;font-size:13px;color:var(--dim);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.del.sure{color:var(--red);font-weight:700}
+.empty{text-align:center;color:var(--dim);padding:48px 0}
+
+/* 요금 */
+section h2{font-size:17px;font-weight:700;margin:22px 0 4px}
+section .help{font-size:14px;color:var(--dim);margin-bottom:10px}
+.toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:8px;height:52px;padding:0 14px;border-radius:10px;background:#fff;border:1px solid var(--line);font-weight:600;white-space:nowrap}
+.toggles .tg{flex-direction:column;justify-content:center;height:auto;padding:12px 6px;gap:8px;min-width:0}
+.tg i{position:relative;width:42px;height:26px;border-radius:13px;background:#cfcac0;flex:none;transition:background .15s}
+.tg i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.tg[aria-checked=true] i{background:var(--ok)}.tg[aria-checked=true] i::after{transform:translateX(16px)}
+.tg[aria-checked=false]{color:var(--dim)}
+.carrier{background:#fff;border:1px solid var(--line);border-radius:14px;margin-top:14px;overflow:hidden}
+.carrier>h3{font-size:16px;font-weight:700;padding:12px 16px;background:#faf8f4;border-bottom:1px solid var(--line)}
+.carrier.off>h3::after{content:" · 꺼짐 (손님 화면에 안 보임)";font-weight:500;color:var(--red);font-size:13px}
+.combo{padding:14px 16px;border-top:1px solid var(--line)}
+.combo:first-of-type{border-top:0}
+.combo .hd{display:flex;align-items:center;justify-content:space-between;font-weight:600;margin-bottom:8px}
+.combo .hd .tg{height:34px;padding:0 0 0 10px;border:0;font-size:13px;font-weight:500;background:none}
+.combo .hd .tg i{width:36px;height:22px}.combo .hd .tg i::after{width:16px;height:16px}.combo .hd .tg[aria-checked=true] i::after{transform:translateX(14px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid label{font-size:13px;color:var(--dim)}
+.grid input{width:100%;height:46px;margin-top:3px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px;background:#fff}
+.grid input.num{text-align:right;font-variant-numeric:tabular-nums}
+.grid input:focus{outline:0;border-color:var(--gold)}
+.combo.dirty{background:#fffaf0}
+.combo.dirty .hd>span::after{content:" · 바뀜";color:var(--gold);font-size:13px}
+.save{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(243,241,236,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.save .wrap{padding:0;display:flex;gap:10px;align-items:center}
+.save p{flex:1;font-size:14px;color:var(--dim)}
+.save button{height:50px;padding:0 22px;border-radius:10px;background:var(--navy);color:#fff;font-weight:700}
+.save button:disabled{opacity:.4}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:20px;font-size:15px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1}.toast.bad{background:var(--red)}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr 1fr 1fr}}
+@media(max-width:360px){.toggles{grid-template-columns:1fr 1fr}.status button{font-size:13px}}
+</style></head><body>
+
+<div id="login" hidden><form>
+  <h1>접수 관리</h1><p>1601~1605동 입주 인터넷</p>
+  <label class="f" for="id">아이디</label><input class="t" id="id" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  <label class="f" for="pw">비밀번호</label><input class="t" id="pw" type="password" autocomplete="current-password" required>
+  <button class="btn">로그인</button><p class="msg" role="alert"></p>
+</form></div>
+
+<div id="main" hidden>
+  <header><div class="wrap"><h1>접수 관리</h1><button class="out" id="out">로그아웃</button></div></header>
+  <nav class="tabs"><div class="wrap" role="tablist">
+    <button role="tab" data-tab="leads" aria-selected="true">접수<b id="newCount" hidden></b></button>
+    <button role="tab" data-tab="prices" aria-selected="false">요금·사은품</button>
+  </div></nav>
+
+  <div class="wrap" id="tab-leads">
+    <div class="filters">
+      <div class="chips" id="fDong" aria-label="동"></div>
+      <div class="chips" id="fStatus" aria-label="상태"></div>
+    </div>
+    <div class="bar"><span id="leadInfo"></span><button id="reload">새로고침</button></div>
+    <div id="leads"></div>
+  </div>
+
+  <div class="wrap" id="tab-prices" hidden>
+    <section>
+      <h2>통신사</h2><p class="help">끄면 손님 화면에서 그 통신사 버튼이 사라져요.</p>
+      <div class="toggles" id="tCarrier"></div>
+      <h2>속도</h2><p class="help">끄면 손님 화면에서 그 속도 버튼이 사라져요.</p>
+      <div class="toggles" id="tSpeed"></div>
+      <h2>요금·사은품</h2><p class="help">숫자만 적어요(원). 비워 두면 손님 화면에 "상담사가 안내해 드려요"로 보여요. 약정·비고는 이 관리 화면에서만 보여요.</p>
+      <div id="combos"></div>
+    </section>
+    <div class="save"><div class="wrap"><p id="dirtyInfo">바뀐 내용 없음</p><button id="saveBtn" disabled>저장</button></div></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = v => v == null ? '—' : v.toLocaleString('ko-KR') + '원';
+const tel = p => String(p || '').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
+const DONGS = [1601, 1602, 1603, 1604, 1605], STATUS = ['신규', '통화중', '완료', '부재', '취소'];
+const CARRIERS = ['SKT', 'KT', 'LG U+'], SPEEDS = ['100메가', '500메가', '1기가'];
+const fmtTime = s => new Date(s).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+let toastT;
+const toast = (t, bad) => { const e = $('#toast'); e.textContent = t; e.className = 'toast on' + (bad ? ' bad' : ''); clearTimeout(toastT); toastT = setTimeout(() => e.className = 'toast', 2200); };
+
+const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'/functions/v1':'https://hfoorhiyrhffiniciohs.supabase.co/functions/v1'; // 서버 코드 주소 (내 PC 확인용 / 실제 Supabase)
+const cfg = await fetch(API + '/config').then(r => r.json()).catch(() => null);
+if (!cfg?.url) { document.body.innerHTML = '<p style="padding:24px">설정을 불러오지 못했어요. 잠시 뒤 새로고침 해주세요.</p>'; throw new Error('config'); }
+const sb = createClient(cfg.url, cfg.key, { auth: { persistSession: true, storageKey: 'landing-admin' } });
+
+// ───────── 로그인 ─────────
+const loginForm = $('#login form'), loginMsg = $('#login .msg');
+loginForm.onsubmit = async e => {
+  e.preventDefault();
+  const id = $('#id').value.trim(), email = (id.includes('@') ? id : `${id}@admin.local`).toLowerCase();
+  const b = loginForm.querySelector('button'); b.disabled = true; loginMsg.textContent = '';
+  const { error } = await sb.auth.signInWithPassword({ email, password: $('#pw').value });
+  b.disabled = false;
+  if (error) { loginMsg.textContent = '아이디나 비밀번호가 맞지 않아요.'; return; }
+  $('#pw').value = ''; start();
+};
+$('#out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
+
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { $('#main').hidden = true; $('#login').hidden = false; $('#id').focus(); return; }
+  const { data: me } = await sb.from('admins').select('user_id').eq('user_id', session.user.id).maybeSingle();
+  if (!me) { await sb.auth.signOut(); $('#login').hidden = false; $('#main').hidden = true; loginMsg.textContent = '관리자로 허용된 계정이 아니에요.'; return; }
+  $('#login').hidden = true; $('#main').hidden = false;
+  loadLeads(); loadPrices();
+}
+
+// ───────── 탭 ─────────
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  if (b.dataset.tab === 'leads' && dirty.size && !leaveOk()) return;
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+  $('#tab-leads').hidden = b.dataset.tab !== 'leads'; $('#tab-prices').hidden = b.dataset.tab !== 'prices';
+  scrollTo(0, 0);
+});
+let leaveWarned = false;
+const leaveOk = () => { if (leaveWarned) return true; leaveWarned = true; toast('저장하지 않은 요금이 있어요. 한 번 더 누르면 이동해요', true); setTimeout(() => leaveWarned = false, 3000); return false; };
+
+// ───────── 접수 ─────────
+let leads = [], fDong = 'all', fStatus = 'all';
+async function loadLeads() {
+  const { data, error } = await sb.from('leads').select('id,dong,carrier,speed,tv,name,phone,monthly_fee,gift_amount,status,memo,created_at').order('created_at', { ascending: false }).limit(1000);
+  if (error) { toast('접수 목록을 못 불러왔어요', true); return; }
+  leads = data; renderLeads();
+}
+function chips(el, items, cur, set) {
+  el.innerHTML = items.map(([v, t, n]) => `<button aria-pressed="${v === cur}" data-v="${esc(v)}">${esc(t)}${n != null ? `<small>${n}</small>` : ''}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (b) { set(b.dataset.v); renderLeads(); } };
+}
+function renderLeads() {
+  const byDong = d => leads.filter(l => d === 'all' || String(l.dong) === d);
+  chips($('#fDong'), [['all', '전체 동', leads.length], ...DONGS.map(d => [String(d), d + '동', leads.filter(l => l.dong === d).length])], fDong, v => fDong = v);
+  chips($('#fStatus'), [['all', '전체 상태', null], ...STATUS.map(s => [s, s, byDong(fDong).filter(l => l.status === s).length])], fStatus, v => fStatus = v);
+  const list = byDong(fDong).filter(l => fStatus === 'all' || l.status === fStatus);
+  const nNew = leads.filter(l => l.status === '신규').length;
+  $('#newCount').hidden = !nNew; $('#newCount').textContent = nNew;
+  $('#leadInfo').textContent = `${list.length}건 · 최신순`;
+  $('#leads').innerHTML = list.length ? list.map(l => `
+    <article class="lead" data-id="${l.id}">
+      <div class="top"><span class="st st-${esc(l.status)}">${esc(l.status)}</span><span class="dong">${l.dong}동</span><time>${fmtTime(l.created_at)}</time></div>
+      <div class="who"><span class="name">${esc(l.name)}</span><a href="tel:${esc(l.phone)}">📞 ${esc(tel(l.phone))}</a></div>
+      <p class="prod">${esc(l.carrier)} ${esc(l.speed)}${l.tv ? ' + TV' : ''} <span>· 월 ${won(l.monthly_fee)} · 사은품 ${won(l.gift_amount)}</span></p>
+      <div class="status" role="group" aria-label="상태">${STATUS.map(s => `<button data-s="${s}" aria-pressed="${s === l.status}">${s}</button>`).join('')}</div>
+      <div class="memo"><textarea rows="2" placeholder="메모 (설치 날짜, 호수, 통화 내용…)" aria-label="메모">${esc(l.memo)}</textarea><small></small></div>
+      <button class="del">이 접수 삭제</button>
+    </article>`).join('') : `<p class="empty">${leads.length ? '조건에 맞는 접수가 없어요' : '아직 접수가 없어요'}</p>`;
+}
+$('#leads').addEventListener('click', async e => {
+  const card = e.target.closest('.lead'); if (!card) return;
+  const id = +card.dataset.id, l = leads.find(x => x.id === id);
+  const sBtn = e.target.closest('[data-s]');
+  if (sBtn && sBtn.dataset.s !== l.status) {
+    const { error } = await sb.from('leads').update({ status: sBtn.dataset.s }).eq('id', id);
+    if (error) return toast('상태를 못 바꿨어요', true);
+    l.status = sBtn.dataset.s; renderLeads(); toast(`${l.name} · ${l.status}`);
+  }
+  const del = e.target.closest('.del');
+  if (del) {
+    if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = '정말 삭제할까요? 한 번 더 누르면 지워져요'; setTimeout(() => { if (del.isConnected) { del.classList.remove('sure'); del.textContent = '이 접수 삭제'; } }, 4000); return; }
+    const { error } = await sb.from('leads').delete().eq('id', id);
+    if (error) return toast('삭제하지 못했어요', true);
+    leads = leads.filter(x => x.id !== id); renderLeads(); toast('삭제했어요');
+  }
+});
+const memoTimers = {};
+$('#leads').addEventListener('input', e => {
+  if (e.target.tagName !== 'TEXTAREA') return;
+  const card = e.target.closest('.lead'), id = +card.dataset.id, info = card.querySelector('.memo small');
+  info.textContent = '입력 중…'; clearTimeout(memoTimers[id]);
+  memoTimers[id] = setTimeout(async () => {
+    const memo = e.target.value;
+    const { error } = await sb.from('leads').update({ memo }).eq('id', id);
+    if (info.isConnected) info.textContent = error ? '저장 실패. 다시 입력해 주세요' : '메모 저장됨';
+    if (!error) leads.find(x => x.id === id).memo = memo;
+  }, 800);
+});
+$('#reload').onclick = () => { loadLeads(); toast('새로 불러왔어요'); };
+setInterval(() => { if (!document.hidden && !$('#tab-leads').hidden && !document.activeElement?.matches('textarea')) loadLeads(); }, 30000);
+
+// ───────── 요금·사은품 ─────────
+let prices = [], options = [];
+const dirty = new Map(), key = p => `${p.carrier}|${p.speed}|${p.tv}`;
+async function loadPrices() {
+  const [o, p] = await Promise.all([sb.from('options').select('*').order('sort'), sb.from('prices').select('*')]);
+  if (o.error || p.error) { toast('요금을 못 불러왔어요', true); return; }
+  options = o.data; prices = p.data; dirty.clear(); renderPrices();
+}
+function toggleHtml(on, label, attrs) { return `<button class="tg" role="switch" aria-checked="${on}" ${attrs}><span>${esc(label)}</span><i></i></button>`; }
+function renderPrices() {
+  const opt = (k, v) => options.find(o => o.kind === k && o.value === v);
+  $('#tCarrier').innerHTML = CARRIERS.map(c => toggleHtml(opt('carrier', c)?.is_active, c, `data-kind="carrier" data-v="${esc(c)}"`)).join('');
+  $('#tSpeed').innerHTML = SPEEDS.map(s => toggleHtml(opt('speed', s)?.is_active, s, `data-kind="speed" data-v="${esc(s)}"`)).join('');
+  $('#combos').innerHTML = CARRIERS.map(c => `<div class="carrier${opt('carrier', c)?.is_active ? '' : ' off'}"><h3>${esc(c)}</h3>${
+    SPEEDS.flatMap(s => [true, false].map(tv => {
+      const p = prices.find(x => x.carrier === c && x.speed === s && x.tv === tv); if (!p) return '';
+      const k = key(p), v = dirty.get(k) || p;
+      return `<div class="combo${dirty.has(k) ? ' dirty' : ''}" data-k="${esc(k)}">
+        <div class="hd"><span>${esc(s)} · ${tv ? 'TV 신청' : '인터넷만'}</span>${toggleHtml(v.is_active, v.is_active ? '판매' : '판매 안 함', 'data-active')}</div>
+        <div class="grid">
+          <label>월 요금(원)<input class="num" data-f="monthly_fee" inputmode="numeric" value="${v.monthly_fee == null ? '' : v.monthly_fee.toLocaleString('ko-KR')}" placeholder="비어 있음"></label>
+          <label>사은품(원)<input class="num" data-f="gift_amount" inputmode="numeric" value="${v.gift_amount == null ? '' : v.gift_amount.toLocaleString('ko-KR')}" placeholder="비어 있음"></label>
+          <label>약정<input data-f="contract" value="${esc(v.contract)}" placeholder="예: 3년"></label>
+          <label>비고<input data-f="note" value="${esc(v.note)}"></label>
+        </div></div>`;
+    })).join('')}</div>`).join('');
+  updateDirty();
+}
+function updateDirty() {
+  $('#saveBtn').disabled = !dirty.size;
+  $('#dirtyInfo').textContent = dirty.size ? `바뀐 칸 ${dirty.size}개 · 저장해야 손님 화면에 반영돼요` : '바뀐 내용 없음';
+}
+function edit(k, patch) {
+  const base = prices.find(p => key(p) === k), next = { ...(dirty.get(k) || base), ...patch };
+  const same = ['monthly_fee', 'gift_amount', 'contract', 'note', 'is_active'].every(f => (next[f] ?? null) === (base[f] ?? null));
+  same ? dirty.delete(k) : dirty.set(k, next);
+  document.querySelector(`.combo[data-k="${CSS.escape(k)}"]`)?.classList.toggle('dirty', !same);
+  updateDirty();
+}
+$('#combos').addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  const k = e.target.closest('.combo').dataset.k;
+  if (f === 'monthly_fee' || f === 'gift_amount') {
+    const digits = e.target.value.replace(/\D/g, '').slice(0, 9);
+    e.target.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+    edit(k, { [f]: digits ? Number(digits) : null });
+  } else edit(k, { [f]: e.target.value.trim() || null });
+});
+$('#combos').addEventListener('click', e => {
+  const t = e.target.closest('[data-active]'); if (!t) return;
+  const k = t.closest('.combo').dataset.k, on = t.getAttribute('aria-checked') !== 'true';
+  t.setAttribute('aria-checked', on); t.querySelector('span').textContent = on ? '판매' : '판매 안 함';
+  edit(k, { is_active: on });
+});
+for (const id of ['#tCarrier', '#tSpeed']) $(id).addEventListener('click', async e => {
+  const t = e.target.closest('.tg'); if (!t) return;
+  const on = t.getAttribute('aria-checked') !== 'true', kind = t.dataset.kind, value = t.dataset.v;
+  if (!on && options.filter(o => o.kind === kind && o.is_active).length <= 1) return toast('하나는 켜 둬야 해요', true);
+  const { error } = await sb.from('options').update({ is_active: on }).eq('kind', kind).eq('value', value);
+  if (error) return toast('바꾸지 못했어요', true);
+  options.find(o => o.kind === kind && o.value === value).is_active = on;
+  renderPrices(); toast(`${value} ${on ? '켰어요' : '껐어요'}`);
+});
+$('#saveBtn').onclick = async () => {
+  const b = $('#saveBtn'); b.disabled = true;
+  let fail = 0;
+  for (const [k, v] of dirty) {
+    const { error } = await sb.from('prices').update({ monthly_fee: v.monthly_fee, gift_amount: v.gift_amount, contract: v.contract, note: v.note, is_active: v.is_active })
+      .eq('carrier', v.carrier).eq('speed', v.speed).eq('tv', v.tv);
+    if (error) fail++; else { Object.assign(prices.find(p => key(p) === k), v); dirty.delete(k); }
+  }
+  renderPrices();
+  toast(fail ? `${fail}칸 저장 실패. 다시 눌러주세요` : '저장했어요. 손님 화면엔 1분 안에 반영돼요', !!fail);
+};
+addEventListener('beforeunload', e => { if (dirty.size) { e.preventDefault(); e.returnValue = ''; } });
+
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { $('#main').hidden = true; $('#login').hidden = false; } });
+start();
+</script>
+</body></html>
